@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIGA SUL CARLOS</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif;}
+
+body{
+height:100vh;
+background:url('https://storage.googleapis.com/ecdt-logo-saida/fe5e2eac0012c396fcae3325b3ad4202be19a5ea0bee9899ef40e9ab24cf9880/SIGASUL.webp') center/cover no-repeat;
+background-size:cover;
+display:flex;
+justify-content:center;
+align-items:center;
+color:white;
+}
+
+body::before{
+content:"";
+position:absolute;
+inset:0;
+background:rgba(0,0,0,0.6);
+backdrop-filter:blur(6px);
+}
+
+.app{
+position:relative;
+z-index:1;
+width:95%;
+max-width:1400px;
+height:95vh;
+background:rgba(255,255,255,0.08);
+border-radius:30px;
+padding:30px;
+overflow:auto;
+backdrop-filter:blur(20px);
+display:flex;
+flex-direction:column;
+}
+
+/* HEADER */
+.header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+margin-bottom:25px;
+}
+
+.header h1{
+  font-size:26px;
+  font-weight:700;
+  margin-bottom:10px;
+  background: linear-gradient(90deg, #FF7A00, #3B82F6, #ffffff, #FF7A00, #FFD700);
+  background-size: 300% 300%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradientAnimation 5s ease infinite;
+}
+
+@keyframes gradientAnimation {
+  0% {background-position: 0% 50%;}
+  50% {background-position: 100% 50%;}
+  100% {background-position: 0% 50%;}
+}
+
+
+.add-btn{
+background:#FF7A00;
+border:none;
+padding:10px 18px;
+border-radius:12px;
+color:white;
+cursor:pointer;
+font-weight:600;
+transition:.2s;
+}
+.add-btn:hover{background:#e06500;}
+
+/* KPI */
+.kpis{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+gap:12px;
+margin-bottom:20px;
+}
+
+.kpi{
+background:rgba(255,255,255,0.15);
+padding:15px;
+border-radius:15px;
+text-align:center;
+}
+
+.kpi h4{font-size:12px;opacity:.8;}
+.kpi h2{font-size:22px;margin-top:5px;}
+
+/* BOARD */
+.board{
+display:flex;
+gap:15px;
+margin-top:10px;
+overflow-x:auto;
+flex:1;
+}
+
+.column{
+background:rgba(255,255,255,0.15);
+padding:12px;
+border-radius:18px;
+min-width:220px;
+display:flex;
+flex-direction:column;
+}
+
+.column h3{
+font-size:14px;
+margin-bottom:8px;
+}
+
+.card{
+background:rgba(255,255,255,0.25);
+padding:10px;
+border-radius:10px;
+margin-bottom:8px;
+cursor:grab;
+transition:.2s;
+}
+.card:hover{transform:scale(1.03);}
+
+/* CHART */
+.chart-box{
+margin-top:20px;
+background:rgba(255,255,255,0.15);
+padding:18px;
+border-radius:20px;
+}
+
+/* MODAL */
+.modal{
+position:fixed;
+inset:0;
+display:none;
+align-items:center;
+justify-content:center;
+background:rgba(0,0,0,0.6);
+z-index:10;
+padding:10px;
+}
+
+.modal-content{
+background:#0f172a;
+padding:20px;
+border-radius:15px;
+width:100%;
+max-width:400px;
+display:flex;
+flex-direction:column;
+gap:12px;
+color:white;
+}
+
+.modal input, .modal select{
+padding:10px;
+border-radius:8px;
+border:none;
+outline:none;
+width:100%;
+}
+
+.modal button{
+padding:10px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+font-weight:600;
+}
+.save{background:#FF7A00;color:white;}
+.save:hover{background:#e06500;}
+.close{background:#334155;color:white;}
+.close:hover{background:#1f2937;}
+
+/* RESPONSIVO */
+@media(max-width:768px){
+.header{flex-direction:column;align-items:flex-start;}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));}
+.board{flex-direction:column;}
+.column{min-width:100%;}
+.chart-box{margin-top:15px;}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<div class="header">
+<h1>SIGA SUL CARLOS</h1>
+<button class="add-btn" onclick="openModal()">+ Novo Cliente</button>
+</div>
+
+<div class="kpis">
+<div class="kpi"><h4>Total</h4><h2 id="total">0</h2></div>
+<div class="kpi"><h4>Upgrade</h4><h2 id="upgrade">0</h2></div>
+<div class="kpi"><h4>Suporte</h4><h2 id="suporte">0</h2></div>
+<div class="kpi"><h4>Resolvido</h4><h2 id="resolvido">0</h2></div>
+<div class="kpi"><h4>Finalizado</h4><h2 id="finalizado">0</h2></div>
+</div>
+
+<div class="board" id="board"></div>
+
+<div class="chart-box">
+<canvas id="chart"></canvas>
+</div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+<div class="modal-content">
+<h3>Adicionar Cliente</h3>
+<input id="cliente" placeholder="Nome do cliente">
+<select id="status">
+<option>Upgrade</option>
+<option>Suporte</option>
+<option>Resolvido</option>
+<option>Finalizado</option>
+</select>
+<input id="obs" placeholder="Observação">
+<div style="display:flex;gap:10px;justify-content:flex-end;">
+<button class="save" onclick="add()">Salvar</button>
+<button class="close" onclick="closeModal()">Cancelar</button>
+</div>
+</div>
+</div>
+
+<script>
+let dados = JSON.parse(localStorage.getItem("posv4")) || [];
+const etapas = ["Upgrade","Suporte","Resolvido","Finalizado"];
+let chart;
+
+// Modal
+function openModal(){ modal.style.display="flex"; }
+function closeModal(){ modal.style.display="none"; }
+
+// Salvar dados
+function save(){ localStorage.setItem("posv4", JSON.stringify(dados)); }
+
+// Adicionar cliente
+function add(){
+const nome = document.getElementById("cliente").value.trim();
+const st = document.getElementById("status").value;
+const obsText = document.getElementById("obs").value.trim();
+if(!nome) return alert("Digite o nome do cliente");
+
+dados.push({id:Date.now(),cliente:nome,status:st,obs:obsText});
+save();
+closeModal();
+document.getElementById("cliente").value="";
+document.getElementById("obs").value="";
+render();
+}
+
+// Renderizar dashboard
+function render(){
+
+// KPIs
+total.innerText=dados.length;
+upgrade.innerText=dados.filter(d=>d.status==="Upgrade").length;
+suporte.innerText=dados.filter(d=>d.status==="Suporte").length;
+resolvido.innerText=dados.filter(d=>d.status==="Resolvido").length;
+finalizado.innerText=dados.filter(d=>d.status==="Finalizado").length;
+
+// BOARD
+board.innerHTML="";
+etapas.forEach(etapa=>{
+let col=document.createElement("div");
+col.className="column";
+col.innerHTML="<h3>"+etapa+"</h3>";
+
+// permitir drop
+col.addEventListener("dragover",ev=>ev.preventDefault());
+col.addEventListener("drop",ev=>{
+let id=ev.dataTransfer.getData("id");
+let item = dados.find(d=>d.id==id);
+item.status = etapa;
+save();
+render();
+});
+
+// cards
+dados.filter(d=>d.status===etapa).forEach(d=>{
+let card=document.createElement("div");
+card.className="card";
+card.innerHTML=`<strong>${d.cliente}</strong><br><small>${d.obs||""}</small>`;
+card.draggable=true;
+card.addEventListener("dragstart",ev=>{
+ev.dataTransfer.setData("id",d.id);
+});
+col.appendChild(card);
+});
+
+board.appendChild(col);
+});
+
+// CHART
+if(chart) chart.destroy();
+chart = new Chart(document.getElementById("chart"),{
+type:"bar",
+data:{
+labels:etapas,
+datasets:[{
+data:etapas.map(e=>dados.filter(d=>d.status===e).length),
+backgroundColor:["#FF7A00","#3b82f6","#10b981","#64748b"],
+borderRadius:6
+}]
+},
+options:{
+plugins:{legend:{display:false}},
+scales:{
+y:{beginAtZero:true,ticks:{color:"white"}},
+x:{ticks:{color:"white"}}
+}
+}
+});
+}
+
+// Inicializar
+render();
+</script>
+
+</body>
+</html>
